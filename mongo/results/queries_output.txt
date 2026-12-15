@@ -1,0 +1,682 @@
+
+##### q1_basic_find.js
+=== Q1a: titles held by the network (they carry pg_title_id = PostgreSQL title.title_id)
+[
+  {
+    _id: '978-001',
+    pg_title_id: 1,
+    title: 'Physics 101',
+    category: {
+      name: 'Science'
+    },
+    published_year: 2020
+  },
+  {
+    _id: '978-002',
+    pg_title_id: 2,
+    title: 'Chemistry Basics',
+    category: {
+      name: 'Science'
+    },
+    published_year: 2018
+  },
+  {
+    _id: '978-003',
+    pg_title_id: 3,
+    title: 'World History',
+    category: {
+      name: 'History'
+    },
+    published_year: 2015
+  },
+  {
+    _id: '978-004',
+    pg_title_id: 4,
+    title: 'Ancient Rome',
+    category: {
+      name: 'History'
+    },
+    published_year: 2010
+  },
+  {
+    _id: '978-005',
+    pg_title_id: 5,
+    title: 'The Stranger',
+    category: {
+      name: 'Literature'
+    },
+    published_year: 1942
+  },
+  {
+    _id: '978-006',
+    pg_title_id: 6,
+    title: 'Les Miserables',
+    category: {
+      name: 'Literature'
+    },
+    published_year: 1862
+  },
+  {
+    _id: '978-007',
+    pg_title_id: 7,
+    title: 'Database Systems',
+    category: {
+      name: 'Computer Science'
+    },
+    published_year: 2016
+  },
+  {
+    _id: '978-008',
+    pg_title_id: 8,
+    title: 'Learning SQL',
+    category: {
+      name: 'Computer Science'
+    },
+    published_year: 2020
+  },
+  {
+    _id: '978-009',
+    pg_title_id: 9,
+    title: 'Fairy Tales',
+    category: {
+      name: 'Children'
+    },
+    published_year: 1990
+  },
+  {
+    _id: '978-010',
+    pg_title_id: 10,
+    title: 'The Little Prince',
+    category: {
+      name: 'Children'
+    },
+    published_year: 1943
+  }
+]
+=== Q1b: one complete catalogue card by natural key (_id = isbn)
+{
+  _id: '978-007',
+  isbn: '978-007',
+  pg_title_id: 7,
+  title: 'Database Systems',
+  authors: [
+    {
+      author_id: 'AUT-0008',
+      name: 'Elmasri'
+    },
+    {
+      author_id: 'AUT-0009',
+      name: 'Navathe'
+    }
+  ],
+  category: {
+    pg_category_id: 4,
+    name: 'Computer Science'
+  },
+  published_year: 2016,
+  language: 'en',
+  tags: [
+    'databases',
+    'sql',
+    'relational',
+    'textbook'
+  ],
+  description: 'A reference textbook on relational modelling, SQL, transactions and database architecture.',
+  editions: [
+    {
+      edition_no: 1,
+      year: 2016,
+      format: 'print',
+      language: 'en',
+      pages: 1272,
+      isbn13: '979-1000000017',
+      publisher: {
+        name: 'Meridian House',
+        country: 'United States',
+        city: 'Boston'
+      }
+    },
+    {
+      edition_no: 2,
+      year: 2017,
+      format: 'ebook',
+      language: 'en',
+      pages: 1272,
+      isbn13: '979-1000000018',
+      publisher: {
+        name: 'Meridian House',
+        country: 'United States',
+        city: 'Boston'
+      }
+    },
+    {
+      edition_no: 3,
+      year: 2018,
+      format: 'print',
+      language: 'fr',
+      pages: 1300,
+      isbn13: '979-1000000019',
+      publisher: {
+        name: 'Lumen Publishing',
+        country: 'France',
+        city: 'Paris'
+      }
+    }
+  ],
+  metadata: {
+    dewey: '005.74',
+    subjects: [
+      'Database design',
+      'Relational model'
+    ],
+    reading_level: 'adult',
+    awards: []
+  },
+  in_network: true,
+  added_on: ISODate('2022-04-04T00:00:00.000Z')
+}
+
+##### q2_filtering.js
+=== Q2a: Computer Science titles published since 2015 that the network owns
+[
+  {
+    _id: '978-007',
+    title: 'Database Systems',
+    published_year: 2016
+  },
+  {
+    _id: '978-008',
+    title: 'Learning SQL',
+    published_year: 2020
+  }
+]
+=== Q2b: acquisition candidates: CS titles since 2020 NOT yet in the network
+count = 235
+[
+  {
+    _id: '979-000902',
+    title: 'Advanced Data Mining',
+    published_year: 2026
+  },
+  {
+    _id: '979-000949',
+    title: 'Practical Algorithms',
+    published_year: 2026
+  },
+  {
+    _id: '979-001106',
+    title: 'Practical Algorithms',
+    published_year: 2026
+  },
+  {
+    _id: '979-001269',
+    title: 'Introduction to Machine Learning',
+    published_year: 2026
+  },
+  {
+    _id: '979-001364',
+    title: 'Advanced Data Mining',
+    published_year: 2026
+  }
+]
+winning plan stages: FETCH -> IXSCAN
+
+##### q3_nested_document.js
+=== Q3a: dot notation (conditions may be satisfied by DIFFERENT editions of the same book)
+count = 1866
+=== Q3b: $elemMatch (ONE edition must be Arabic AND published in Algeria)  -> the correct query
+count = 1711
+=== Q3c: same condition, only titles the network owns, showing the matching editions
+[
+  {
+    _id: '978-001',
+    pg_title_id: 1,
+    title: 'Physics 101',
+    editions: [
+      {
+        edition_no: 3,
+        year: 2022,
+        format: 'print',
+        language: 'ar',
+        pages: 640,
+        isbn13: '979-1000000003',
+        publisher: {
+          name: 'Cirta Editions',
+          country: 'Algeria',
+          city: 'Constantine'
+        }
+      }
+    ]
+  },
+  {
+    _id: '978-003',
+    pg_title_id: 3,
+    title: 'World History',
+    editions: [
+      {
+        edition_no: 3,
+        year: 2019,
+        format: 'print',
+        language: 'ar',
+        pages: 910,
+        isbn13: '979-1000000008',
+        publisher: {
+          name: 'Tassili Books',
+          country: 'Algeria',
+          city: 'Oran'
+        }
+      }
+    ]
+  },
+  {
+    _id: '978-005',
+    pg_title_id: 5,
+    title: 'The Stranger',
+    editions: [
+      {
+        edition_no: 2,
+        year: 1998,
+        format: 'print',
+        language: 'ar',
+        pages: 172,
+        isbn13: '979-1000000012',
+        publisher: {
+          name: 'Cirta Editions',
+          country: 'Algeria',
+          city: 'Constantine'
+        }
+      }
+    ]
+  },
+  {
+    _id: '978-006',
+    pg_title_id: 6,
+    title: 'Les Miserables',
+    editions: [
+      {
+        edition_no: 2,
+        year: 2005,
+        format: 'print',
+        language: 'ar',
+        pages: 1620,
+        isbn13: '979-1000000015',
+        publisher: {
+          name: 'Tassili Books',
+          country: 'Algeria',
+          city: 'Oran'
+        }
+      }
+    ]
+  },
+  {
+    _id: '978-008',
+    pg_title_id: 8,
+    title: 'Learning SQL',
+    editions: [
+      {
+        edition_no: 3,
+        year: 2022,
+        format: 'print',
+        language: 'ar',
+        pages: 402,
+        isbn13: '979-1000000022',
+        publisher: {
+          name: 'Cirta Editions',
+          country: 'Algeria',
+          city: 'Constantine'
+        }
+      }
+    ]
+  },
+  {
+    _id: '978-009',
+    pg_title_id: 9,
+    title: 'Fairy Tales',
+    editions: [
+      {
+        edition_no: 2,
+        year: 2008,
+        format: 'print',
+        language: 'ar',
+        pages: 300,
+        isbn13: '979-1000000024',
+        publisher: {
+          name: 'Tassili Books',
+          country: 'Algeria',
+          city: 'Oran'
+        }
+      }
+    ]
+  },
+  {
+    _id: '978-010',
+    pg_title_id: 10,
+    title: 'The Little Prince',
+    editions: [
+      {
+        edition_no: 2,
+        year: 2012,
+        format: 'print',
+        language: 'ar',
+        pages: 104,
+        isbn13: '979-1000000027',
+        publisher: {
+          name: 'Cirta Editions',
+          country: 'Algeria',
+          city: 'Constantine'
+        }
+      }
+    ]
+  }
+]
+=== Q3d: nested field of a sub-document (metadata.dewey) with a regex
+[
+  {
+    _id: '978-005',
+    title: 'The Stranger',
+    metadata: {
+      dewey: '843.914'
+    }
+  },
+  {
+    _id: '978-006',
+    title: 'Les Miserables',
+    metadata: {
+      dewey: '843.7'
+    }
+  },
+  {
+    _id: '978-010',
+    title: 'The Little Prince',
+    metadata: {
+      dewey: '843.912'
+    }
+  }
+]
+
+##### q4_array_queries.js
+=== Q4a: tags contain BOTH 'databases' and 'sql'  ($all)  - count, then the owned ones
+count = 362
+[
+  {
+    _id: '978-007',
+    title: 'Database Systems',
+    tags: [
+      'databases',
+      'sql',
+      'relational',
+      'textbook'
+    ]
+  },
+  {
+    _id: '978-008',
+    title: 'Learning SQL',
+    tags: [
+      'databases',
+      'sql',
+      'beginner',
+      'programming'
+    ]
+  }
+]
+=== Q4b: owned books with exactly 2 authors  ($size)  (compare with PostgreSQL: cardinality(authors) = 2)
+[
+  {
+    _id: '978-001',
+    title: 'Physics 101',
+    authors: [
+      {
+        name: 'Newton'
+      },
+      {
+        name: 'Einstein'
+      }
+    ]
+  },
+  {
+    _id: '978-007',
+    title: 'Database Systems',
+    authors: [
+      {
+        name: 'Elmasri'
+      },
+      {
+        name: 'Navathe'
+      }
+    ]
+  },
+  {
+    _id: '978-009',
+    title: 'Fairy Tales',
+    authors: [
+      {
+        name: 'Grimm'
+      },
+      {
+        name: 'Andersen'
+      }
+    ]
+  }
+]
+=== Q4c: books written by 'Hugo'  (field inside an array of sub-documents)
+[
+  {
+    _id: '978-006',
+    title: 'Les Miserables',
+    authors: [
+      {
+        name: 'Hugo'
+      }
+    ]
+  }
+]
+=== Q4d: owned books tagged 'fables' OR 'beginner'  ($in on an array)
+[
+  {
+    _id: '978-008',
+    title: 'Learning SQL',
+    tags: [
+      'databases',
+      'sql',
+      'beginner',
+      'programming'
+    ]
+  },
+  {
+    _id: '978-009',
+    title: 'Fairy Tales',
+    tags: [
+      'fairy-tales',
+      'bedtime',
+      'illustrated',
+      'fables'
+    ]
+  },
+  {
+    _id: '978-010',
+    title: 'The Little Prince',
+    tags: [
+      'fables',
+      'illustrated',
+      'friendship',
+      'classic'
+    ]
+  }
+]
+
+##### q5_aggregation_category_stats.js
+[
+  {
+    nb_editions: 4658,
+    category: 'Literature',
+    nb_books: 2575,
+    avg_pages: 376,
+    nb_publishers: 12
+  },
+  {
+    nb_editions: 4462,
+    category: 'Computer Science',
+    nb_books: 2471,
+    avg_pages: 670,
+    nb_publishers: 12
+  },
+  {
+    nb_editions: 3567,
+    category: 'Science',
+    nb_books: 1973,
+    avg_pages: 473.6,
+    nb_publishers: 12
+  },
+  {
+    nb_editions: 2705,
+    category: 'Children',
+    nb_books: 1510,
+    avg_pages: 94.1,
+    nb_publishers: 12
+  },
+  {
+    nb_editions: 2670,
+    category: 'History',
+    nb_books: 1481,
+    avg_pages: 586.6,
+    nb_publishers: 12
+  }
+]
+
+##### q6_aggregation_lookup_ranking.js
+[
+  {
+    pg_title_id: 10,
+    title: 'The Little Prince',
+    category: 'Children',
+    nb_reviews: 7,
+    avg_rating: 4.57,
+    rank_in_category: 1
+  },
+  {
+    pg_title_id: 9,
+    title: 'Fairy Tales',
+    category: 'Children',
+    nb_reviews: 6,
+    avg_rating: 3.83,
+    rank_in_category: 2
+  },
+  {
+    pg_title_id: 8,
+    title: 'Learning SQL',
+    category: 'Computer Science',
+    nb_reviews: 5,
+    avg_rating: 4.8,
+    rank_in_category: 1
+  },
+  {
+    pg_title_id: 7,
+    title: 'Database Systems',
+    category: 'Computer Science',
+    nb_reviews: 6,
+    avg_rating: 3.83,
+    rank_in_category: 2
+  },
+  {
+    pg_title_id: 4,
+    title: 'Ancient Rome',
+    category: 'History',
+    nb_reviews: 6,
+    avg_rating: 4.17,
+    rank_in_category: 1
+  },
+  {
+    pg_title_id: 3,
+    title: 'World History',
+    category: 'History',
+    nb_reviews: 5,
+    avg_rating: 3.6,
+    rank_in_category: 2
+  },
+  {
+    pg_title_id: 5,
+    title: 'The Stranger',
+    category: 'Literature',
+    nb_reviews: 3,
+    avg_rating: 4.67,
+    rank_in_category: 1
+  },
+  {
+    pg_title_id: 6,
+    title: 'Les Miserables',
+    category: 'Literature',
+    nb_reviews: 4,
+    avg_rating: 4.5,
+    rank_in_category: 2
+  },
+  {
+    pg_title_id: 1,
+    title: 'Physics 101',
+    category: 'Science',
+    nb_reviews: 5,
+    avg_rating: 4.6,
+    rank_in_category: 1
+  },
+  {
+    pg_title_id: 2,
+    title: 'Chemistry Basics',
+    category: 'Science',
+    nb_reviews: 4,
+    avg_rating: 3.5,
+    rank_in_category: 2
+  }
+]
+
+##### q7_aggregation_top_authors.js
+[
+  {
+    name: 'Asma Benali',
+    nb_books: 37,
+    first_year: 1950,
+    last_year: 2026,
+    author_id: 'AUT-0195',
+    nationality: 'Japanese',
+    birth_year: 1932,
+    main_category: 'Literature'
+  },
+  {
+    name: 'Meriem Kowalski',
+    nb_books: 33,
+    first_year: 1953,
+    last_year: 2022,
+    author_id: 'AUT-0278',
+    nationality: 'American',
+    birth_year: 1976,
+    main_category: 'Science'
+  },
+  {
+    name: 'Bilal Benali',
+    nb_books: 33,
+    first_year: 1950,
+    last_year: 2026,
+    author_id: 'AUT-0611',
+    nationality: 'French',
+    birth_year: 1990,
+    main_category: 'Literature'
+  },
+  {
+    name: 'David Bensalem',
+    nb_books: 32,
+    first_year: 1952,
+    last_year: 2022,
+    author_id: 'AUT-0055',
+    nationality: 'Spanish',
+    birth_year: 1993,
+    main_category: 'Literature'
+  },
+  {
+    name: 'David Moreau',
+    nb_books: 32,
+    first_year: 1951,
+    last_year: 2025,
+    author_id: 'AUT-0526',
+    nationality: 'German',
+    birth_year: 1940,
+    main_category: 'Computer Science'
+  }
+]

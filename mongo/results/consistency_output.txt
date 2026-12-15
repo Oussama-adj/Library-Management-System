@@ -1,0 +1,4 @@
+PASS  title / isbn / name / category / year / authors identical in PostgreSQL and MongoDB (10 rows)
+PASS  every reviews.member_id exists in PostgreSQL member
+INFO  PostgreSQL still answers: 8 base tables, 5 rows visible in loan (parent + archive)
+PASS  Part A still has its 8 tables
